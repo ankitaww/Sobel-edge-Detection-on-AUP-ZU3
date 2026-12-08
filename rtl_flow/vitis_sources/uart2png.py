@@ -18,8 +18,8 @@ def lines_from_port():
         yield l
         if l.startswith("RESULT"): return
 
-src = lines_from_port() if a.port else (l.strip() for l in open(a.log, errors="replace"))
 if not (a.port or a.log): sys.exit("give --log FILE or --port COMx")
+src = lines_from_port() if a.port else (l.strip() for l in open(a.log, errors="replace"))
 cur = None; saved = 0
 for l in src:
     m = re.match(r"BEGIN (\S+) (\d+) (\d+)$", l)

@@ -26,7 +26,7 @@ def add(img, mode, thr, reset, state, tag, conf_min=0):
     np.savetxt(os.path.join(out, f"{idx:04d}_in.hex"), img.ravel(), fmt="%02x")
     np.savetxt(os.path.join(out, f"{idx:04d}_exp.hex"), o.ravel(), fmt="%02x")
     lines.append(f"{cols} {rows} {mode} {thr} {int(reset)} {info['thresh_used']} {info['otsu_thresh']} "
-                 f"{info['edge_count']} {st.t_reg} {conf_min} {eta_bits} {held} {fi} {fo} {tag.replace(" ", "_")}")
+                 f"{info['edge_count']} {st.t_reg} {conf_min} {eta_bits} {held} {fi} {fo} {tag.replace(' ', '_')}")
     idx += 1
     return st
 
