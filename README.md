@@ -200,7 +200,7 @@ flow, which we expect 2024.1 to support as well. If not, use
 
 | what | status |
 |---|---|
-| golden model vs independent naive reference (pytest, 39 tests) | ✅ passes |
+| golden model vs independent naive reference + v1.1 gate tests (pytest, 61 tests) | ✅ passes |
 | test vectors (107 frames, 14 sequences incl. 3×3, 4×5, 1080p, T_reg feedback) | ✅ committed; pytest checks they match the generator |
 | HLS C++ logic vs golden (all 107 frames, 0 mismatches) | ✅ with g++ and a throwaway local stream shim; **real csim not run yet** |
 | `make csim` / `synth` / `cosim` / `export` | ⏳ TODO(verify-in-vitis) |

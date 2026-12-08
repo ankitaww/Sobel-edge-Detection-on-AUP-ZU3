@@ -2,7 +2,7 @@
 
 *Template. Fill in the bracketed parts; keep it short enough to present in 15 minutes.*
 
-Team: Deepak, [member 2], [member 3] · Date: [ ] · Version reviewed: [git hash]
+Team: Ankita Vemavarapu, Dhrithi Mallampati, Sanvi Vajinepalli, Sheetal Rani · Mentor: Dr. Sharvani Gadgil · Date: [ ] · Version reviewed: [git hash]
 
 ## 1. Requirements
 
