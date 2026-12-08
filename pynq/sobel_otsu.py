@@ -34,8 +34,6 @@ for _p in (_HERE, _HERE.parent):
         sys.path.insert(0, str(_p))
 from golden import sobel_golden as golden  # noqa: E402
 
-MODES = {"mag": 0, "manual": 1, "auto": 2, "auto_smooth": 3}
-
 
 def _check_args(img: np.ndarray, mode: int, thresh_manual: int) -> np.ndarray:
     img = np.ascontiguousarray(img)

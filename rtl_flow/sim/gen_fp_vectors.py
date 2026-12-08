@@ -1,4 +1,4 @@
-import numpy as np, struct, sys
+import numpy as np, struct
 rng = np.random.default_rng(1)
 f = np.float32
 def bits(x): return struct.unpack('<I', struct.pack('<f', float(x)))[0]

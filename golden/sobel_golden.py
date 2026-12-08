@@ -22,7 +22,6 @@ MAX_ROWS = 1080
 MAX_COLS = 1920
 T_RESET = 64      # SPEC §3: T_reg power-on / reset value
 T_MIN, T_MAX = 8, 200   # SPEC §4 step 5 clamp range
-HIST_BITS = 22    # SPEC §3: histogram counter width
 CONF_MAX = 256    # SPEC §5a: conf_min range 0..256 (gate level conf_min/256)
 
 MODE_MAG, MODE_MANUAL, MODE_AUTO, MODE_AUTO_SMOOTH = 0, 1, 2, 3
