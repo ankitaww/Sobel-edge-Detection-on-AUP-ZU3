@@ -10,7 +10,7 @@ magnitude. After the last pixel an Otsu engine picks the best threshold, which
 is applied to frame N+1, optionally smoothed. For a still image, running it
 twice gives the image's own Otsu threshold on the second pass.
 
-Team: Deepak, &lt;member 2&gt;, &lt;member 3&gt;
+Team: Ankita Vemavarapu, Dhrithi Mallampati, Sanvi Vajinepalli, Sheetal Rani (B.Tech ECM, Mahindra University). Mentor: Dr. Sharvani Gadgil.
 
 ```
 camera/file ─► PS (Python) ─► DDR ─► AXI DMA ─► sobel_otsu (PL, 150 MHz) ─► AXI DMA ─► DDR ─► PS ─► display
@@ -28,6 +28,29 @@ camera/file ─► PS (Python) ─► DDR ─► AXI DMA ─► sobel_otsu (PL, 
 | [eval/](eval/) | BSDS500 F-score, brightness/contrast robustness |
 | [docs/](docs/) | register map, design-review template |
 | [build.bat](build.bat) / [build.sh](build.sh) | one-command build (Windows / Linux), no Python, git or make needed |
+| [rtl_flow/](rtl_flow/) | second flow: hand-written Verilog core (Vivado) + bare-metal C apps (Vitis), no HLS, no PYNQ |
+
+## Verilog + bare-metal flow (`rtl_flow/`)
+
+A second, independent implementation of SPEC v1.0 for teammates who build in
+Vivado (Verilog) and Vitis (bare-metal C) instead of HLS + PYNQ. The ARM writes
+a frame into on-chip BRAM over AXI4-Lite, starts the core and reads the result
+back, so it needs no DMA, but frames are limited to **3..256 × 3..256** pixels.
+It also adds the optional **v1.1 Otsu confidence gate** (SPEC §5a): with
+`CONF_MIN = 0` (power-on) it behaves exactly like v1.0; with `CONF_MIN = 192`
+blank or flat frames no longer drag the auto threshold down.
+
+* Build and run steps: [rtl_flow/README.md](rtl_flow/README.md).
+  Registers: [docs/register_map_rtl_flow.md](docs/register_map_rtl_flow.md).
+* Checked on a PC: the C reference `sobel_ref.h` matches all 107 `hls/tb_data`
+  frames (`host_test.c`), and the RTL vectors from `rtl_flow/sim/gen_rtl_vectors.py`
+  come from the golden model.
+* Run on the AUP-ZU3 (Vivado/Vitis 2024.2): `VERSION = 0x5B310102`,
+  `RESULT: ALL PASS (17 frames)`, 0 pixel errors, 256×256 in 88,787 clock
+  cycles at 100 MHz; the gate held two blank frames (eta 0.654) and T stayed at 79.
+* Not yet measured for the v1.1 bitstream: timing (the +5.33 ns WNS is from the
+  v1.0 build) `TODO(verify-in-vivado)`, resource use `TODO(verify-in-vivado)`,
+  power `TODO(verify-in-vivado)`.
 
 ## Build on a laptop with only Vivado/Vitis
 

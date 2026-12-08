@@ -20,6 +20,13 @@ AUP-ZU3 (XCZU3EG, 8 GB), Vivado/Vitis 2025.2, PYNQ v3.1. See README.md.
 5. **Stable names.** Block-design cells `sobel_otsu_0`, `axi_dma_0`,
    `gpio_sw`, `gpio_led`, and the IP VLNV `xilinx.com:hls:sobel_otsu:1.0`
    are a contract with the driver.
+   These names belong to the HLS/PYNQ flow only. `rtl_flow/` (hand-written
+   Verilog + bare-metal C, SPEC v1.0 + the v1.1 gate) is a separate flow; its
+   contract is the `VERSION` register value, currently `0x5B310102`, which
+   `rtl_flow/vivado_sources/sobel_axi.v` returns and `sobel_app.c` /
+   `sobel_image_app.c` check: change all three together. Rules 1–3 and 6
+   apply to `rtl_flow/` too (its vectors come from the golden model via
+   `rtl_flow/sim/gen_rtl_vectors.py`).
 6. **Be honest about verification.** Anything not run in Vitis/Vivado or on
    the board carries `TODO(verify-in-vitis)`, `TODO(verify-in-vivado)` or
    `TODO(verify-on-board)`. Remove the marker only after it was actually run,
