@@ -1,4 +1,4 @@
-# SPEC — Self-tuning Sobel (`sobel_otsu`) — v1.0
+# SPEC — Self-tuning Sobel (`sobel_otsu`) — v1.1
 
 This document is the **single source of truth**. The golden model
 (`golden/sobel_golden.py`), the HLS IP (`hls/sobel_otsu/sobel_otsu.cpp`), the
@@ -80,6 +80,8 @@ Persistent state (survives between frames / calls):
 5. mode 2: T_reg = clamp(otsu_thresh, 8, 200)
    mode 3: T_reg = clamp((3*T_reg + otsu_thresh) >> 2, 8, 200)
    mode 0, 1: T_reg unchanged
+   (v1.1, optional: in modes 2 and 3 this update is skipped when the
+    confidence gate of §5a holds the threshold; with conf_min = 0 it never does)
 6. hist[*] = 0
 ```
 
@@ -119,6 +121,55 @@ Rules that make hardware and golden agree bit-exactly:
 * If every interior pixel has the same `mag` the loop never updates and
   `otsu = 0` (so mode 2 then sets `T_reg = 8`).
 
+## 5a. Otsu confidence gate (v1.1, optional, default off)
+
+An implementation may add this gate. With `conf_min = 0` (the power-on value)
+every observable result is exactly the v1.0 behaviour of §1–§5, so a v1.0
+implementation without the gate is still conforming for `conf_min = 0`.
+
+Added registers:
+
+| name | dir | type | meaning |
+|---|---|---|---|
+| `conf_min` | in | int, 0..256 | gate level in 1/256 steps (0 = gate off, 192 = 0.75 recommended) |
+| `otsu_conf` | out | binary32 bits | `eta` of this frame (computed in every mode) |
+| `held` | out | 1 bit | 1 if this frame's `T_reg` update was skipped by the gate |
+
+`eta` is Otsu's separability `σ_B² / σ_T²` (0..1), computed after the §5 search
+from the same histogram, with these exact operations:
+
+```
+Q   = Σ i*i*hist[i]                              (integer)
+D   = N*Q - ST*ST                                (exact integer, ≥ 0)
+fD  = float(D)                                   ONE binary32 RNE rounding of the exact integer
+eta = best_var / fD     if best_var > 0 and D != 0     (binary32 RNE divide)
+      0.0               otherwise                (including "no valid t", best_var = -1)
+```
+
+`best_var` is the final §5 value (binary32). `float(D)` must round the exact
+integer directly to binary32 (no intermediate rounding through binary64 when
+D ≥ 2⁵³). No FMA, no reassociation, as in §5.
+
+Gate (replaces §4 step 5 for modes 2 and 3 only):
+
+```
+limit = float(conf_min) / 256.0f                 (exact in binary32)
+held  = mode in (2, 3)  and  not (eta >= limit)
+if not held: §4 step 5 as in v1.0
+else:        T_reg unchanged (after step 1, so reset_state still sets it to 64)
+```
+
+* `conf_min = 0` ⇒ `limit = 0.0` and `eta ≥ 0` always, so `held = 0`: v1.0.
+* `conf_min = 256` ⇒ `limit = 1.0`: only a perfectly separated histogram updates.
+* Modes 0, 1 and invalid modes (→ mode 0): `held = 0`, `T_reg` unchanged as in v1.0.
+* `thresh_used`, `otsu_thresh`, `edge_count` and the output pixels never depend
+  on the gate. The gate only decides the `T_reg` used by the **next** frame.
+* `conf_min` outside 0..256: undefined (the golden model rejects it).
+
+Informative: measured `eta` is about 0.83–0.92 on real scenes, about 0.66 on
+blank/flat frames with sensor noise, and about 0.83 on uniform random noise
+(which therefore passes a 0.75 gate: a known limitation).
+
 ## 6. Stream side-channels (AXI4-Stream, `ap_axiu<8,1,1,1>`)
 
 * Output: `TKEEP = TSTRB = 1` (all ones) on every beat, `TUSER = TID = TDEST = 0`,
@@ -156,3 +207,8 @@ v1.0 (initial). Decisions taken where the brief was silent:
 6. Clearing the histogram in step 6 may be fused with the Otsu pass in
    hardware (read-then-zero); the observable result is identical.
 7. The degenerate "all interior mags equal" case yields `otsu = 0` (§5).
+
+v1.1: added the optional Otsu confidence gate (§5a: `conf_min`, `otsu_conf`,
+`held`, `eta = best_var / float(N*Q - ST²)` in binary32). Default `conf_min = 0`
+reproduces v1.0 exactly; no v1.0 behaviour changed. First implemented in the
+Verilog flow (`rtl_flow/`, VERSION register 0x5B310102); the HLS IP is still v1.0.
