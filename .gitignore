@@ -34,7 +34,12 @@ data/bsds500/
 # rtl_flow/ generated files (sim vectors, Verilator build, image app header, PNGs)
 rtl_flow/sim/vec/
 rtl_flow/sim/frames.txt
-rtl_flow/sim/obj_dir/
+rtl_flow/sim/obj_dir*/
 rtl_flow/vitis_sources/image_data.h
 *_magnitude.png
 *_edges.png
+rtl_flow/sim/fp_vectors.txt
+rtl_flow/vitis_sources/ws/
+*_input.png
+/host_test
+/host_test.exe

@@ -107,7 +107,9 @@ deploy: notebooks
 	ssh $(BOARD_USER)@$(BOARD_IP) "mkdir -p $(BOARD_DIR)"
 	scp -r pynq/sobel_otsu.py pynq/overlay pynq/notebooks golden $(BOARD_USER)@$(BOARD_IP):$(BOARD_DIR)/
 
+# hls/tb_data/ is NOT removed: it is committed (the build laptop has no Python).
 clean:
 	rm -rf build vivado/build $(HLS_DIR)/sobel_otsu_hls $(HLS_DIR)/export $(VV_DIR)/sobel_vv_hls \
-	       $(VV_DIR)/export hls/tb_data .Xil *.jou *.log
+	       $(VV_DIR)/export .Xil *.jou *.log \
+	       rtl_flow/sim/vec rtl_flow/sim/frames.txt rtl_flow/sim/obj_dir rtl_flow/sim/obj_dir_fp rtl_flow/sim/fp_vectors.txt host_test host_test.exe
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
